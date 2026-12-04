@@ -1,0 +1,29 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Java Debug: Maven Compile",
+			"type": "process",
+			"command": "${workspaceFolder}\\backend\\mvnw.cmd",
+			"args": [
+				"compile"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}\\backend"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Start Taller Brisa Backend",
+			"type": "shell",
+			"command": "${workspaceFolder}\\backend\\mvnw.cmd",
+			"args": [
+				"-f",
+				"${workspaceFolder}\\backend\\pom.xml",
+				"spring-boot:run"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

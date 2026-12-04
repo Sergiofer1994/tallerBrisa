@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
-import ProductIllustration from '../components/ProductIllustration';
+import ProductArtwork from '../components/ProductArtwork';
 import { useCart } from '../context/CartContext';
 import { apiRequest } from '../services/apiClient';
 import { formatEuros } from '../utils/format';
@@ -30,9 +30,9 @@ export default function ShopPage() {
         {error && <p className="error" role="alert">{error}</p>}
         <section className="product-grid" aria-label="Catálogo de cerámica">
           {products.map((product) => (
-            <article className="product-card" key={product.id}>
+            <article className={`product-card${product.slug === 'fuente-ceniza' ? ' product-card--ceniza' : ''}`} key={product.id}>
               <div className="product-art">
-                <ProductIllustration type={product.type} color={product.color} name={product.name} />
+                <ProductArtwork product={product} />
               </div>
               <div className="product-info">
                 <div>

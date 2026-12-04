@@ -27,7 +27,7 @@ public class DataSeeder implements CommandLineRunner {
                 Product.builder().slug("jarron-ola").name("Jarrón Ola").description("Jarrón escultórico con textura ondulada inspirada en el mar.").priceCents(5600).color("#4d7478").type("vase").stock(5).build(),
                 Product.builder().slug("plato-sal").name("Plato Sal").description("Plato de gres blanco con bordes irregulares y tonos cálidos.").priceCents(2200).color("#ece6da").type("plate").stock(18).build(),
                 Product.builder().slug("vasos-arcilla-set-de-4").name("Vasos Arcilla set de 4").description("Cuatro vasos de arcilla mate, cada pieza conserva su carácter.").priceCents(3800).color("#b86643").type("glasses").stock(8).build(),
-                Product.builder().slug("fuente-ceniza").name("Fuente Ceniza").description("Fuente ovalada de acabado oscuro para compartir y servir.").priceCents(4400).color("#77736d").type("platter").stock(7).build()
+                Product.builder().slug("fuente-ceniza").name("Plato Ceniza").description("Cenicero de gres artesanal en tono ceniza.").priceCents(2300).color("#77736d").type("platter").stock(7).build()
         ));
     }
 }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
-import ProductIllustration from '../components/ProductIllustration';
+import ProductArtwork from '../components/ProductArtwork';
 import { useCart } from '../context/CartContext';
 import { formatEuros } from '../utils/format';
 
@@ -24,7 +24,7 @@ export default function CartPage() {
               {items.map(({ product, quantity }) => (
                 <article className="cart-item" key={product.slug}>
                   <div className="cart-art">
-                    <ProductIllustration type={product.type} color={product.color} name={product.name} />
+                    <ProductArtwork product={product} />
                   </div>
                   <div className="cart-item-info">
                     <h2>{product.name}</h2>
