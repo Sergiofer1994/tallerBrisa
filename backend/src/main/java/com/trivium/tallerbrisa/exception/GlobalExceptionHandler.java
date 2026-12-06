@@ -7,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -24,12 +23,5 @@ public class GlobalExceptionHandler {
                 .map(error -> error.getDefaultMessage())
                 .orElse("Datos inválidos");
         return ResponseEntity.badRequest().body(Map.of("message", message));
-    }
-
-    @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, String>> handleStatus(ResponseStatusException exception) {
-        String message = exception.getReason() != null ? exception.getReason() : "La solicitud no se pudo completar";
-        return ResponseEntity.status(exception.getStatusCode())
-                .body(Map.of("message", message));
     }
 }
