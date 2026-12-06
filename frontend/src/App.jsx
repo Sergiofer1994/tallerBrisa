@@ -1,13 +1,15 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import ShopPage from './pages/ShopPage';
 import CartPage from './pages/CartPage';
 import PaymentPage from './pages/PaymentPage';
 import ThanksPage from './pages/ThanksPage';
 
+const Router = import.meta.env.BASE_URL === '/' ? BrowserRouter : HashRouter;
+
 function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <CartProvider>
         <Routes>
           <Route path="/" element={<ShopPage />} />
@@ -16,7 +18,7 @@ function App() {
           <Route path="/gracias" element={<ThanksPage />} />
         </Routes>
       </CartProvider>
-    </BrowserRouter>
+    </Router>
   )
 }
 
