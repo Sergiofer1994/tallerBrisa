@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: tallerbrisa-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: FRONTEND_ORIGIN
+        value: https://ana-morandeira.github.io
