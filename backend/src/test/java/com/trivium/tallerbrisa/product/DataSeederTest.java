@@ -24,11 +24,11 @@ class DataSeederTest {
     private ArgumentCaptor<Iterable<Product>> productsCaptor;
 
     @Test
-    void runSeedsProductsWhenDatabaseIsEmpty() {
+    void seedsProductsWhenDatabaseIsEmpty() {
         when(productRepository.count()).thenReturn(0L);
         DataSeeder seeder = new DataSeeder(productRepository);
 
-        seeder.run();
+        seeder.afterSingletonsInstantiated();
 
         verify(productRepository).saveAll(productsCaptor.capture());
         Product platoCeniza = StreamSupport.stream(productsCaptor.getValue().spliterator(), false)
@@ -42,11 +42,11 @@ class DataSeederTest {
     }
 
     @Test
-    void runDoesNothingWhenDatabaseAlreadyContainsProducts() {
+    void doesNothingWhenDatabaseAlreadyContainsProducts() {
         when(productRepository.count()).thenReturn(1L);
         DataSeeder seeder = new DataSeeder(productRepository);
 
-        seeder.run();
+        seeder.afterSingletonsInstantiated();
 
         verify(productRepository, never()).saveAll(anyList());
     }
