@@ -9,7 +9,7 @@ export function useProducts() {
     let active = true;
     fetchProducts()
       .then((freshProducts) => {
-        if (active) setProducts(freshProducts);
+        if (active && freshProducts.length > 0) setProducts(freshProducts);
       })
       .catch((exception) => {
         if (active) setError(exception.message);

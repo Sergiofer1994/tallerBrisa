@@ -2,13 +2,13 @@ package com.trivium.tallerbrisa.product;
 
 import java.util.List;
 
-import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
 @Profile("!prod")
-public class DataSeeder implements CommandLineRunner {
+public class DataSeeder implements SmartInitializingSingleton {
     private final ProductRepository productRepository;
 
     public DataSeeder(ProductRepository productRepository) {
@@ -16,7 +16,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     @Override
-    public void run(String... args) {
+    public void afterSingletonsInstantiated() {
         if (productRepository.count() > 0) {
             return;
         }
