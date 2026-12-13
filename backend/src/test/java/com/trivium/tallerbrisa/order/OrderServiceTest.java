@@ -20,8 +20,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.trivium.tallerbrisa.exception.ResourceNotFoundException;
 import com.trivium.tallerbrisa.exception.TooManyRequestsException;
-import com.trivium.tallerbrisa.mail.OrderConfirmationException;
+import com.trivium.tallerbrisa.mail.EmailDeliveryException;
 import com.trivium.tallerbrisa.mail.OrderConfirmationSender;
+import com.trivium.tallerbrisa.mail.OrderNotificationSender;
 import com.trivium.tallerbrisa.product.Product;
 import com.trivium.tallerbrisa.product.ProductRepository;
 
@@ -41,12 +42,20 @@ class OrderServiceTest {
     @Mock
     private OrderConfirmationSender confirmationSender;
 
+    @Mock
+    private OrderNotificationSender notificationSender;
+
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
         orderService = new OrderService(
-                productRepository, new ShippingCalculator(), referenceGenerator, rateLimiter, confirmationSender);
+                productRepository,
+                new ShippingCalculator(),
+                referenceGenerator,
+                rateLimiter,
+                confirmationSender,
+                notificationSender);
     }
 
     @Test
@@ -63,13 +72,27 @@ class OrderServiceTest {
         assertThat(summary.shippingCents()).isEqualTo(490);
         assertThat(summary.customerEmail()).isEqualTo("marta@example.com");
         assertThat(response).isEqualTo(new OrderResponse("TB-1234ABCD", 4090, true));
+        verify(notificationSender).send(summary);
+    }
+
+    @Test
+    void placeOrderSucceedsWhenShopNotificationFails() {
+        when(referenceGenerator.next()).thenReturn("TB-1234ABCD");
+        when(productRepository.findBySlug("taza-duna")).thenReturn(Optional.of(product("Taza Duna", 1800)));
+        doThrow(new EmailDeliveryException("fallo", new RuntimeException()))
+                .when(notificationSender).send(any());
+
+        OrderResponse response = orderService.placeOrder(request(new OrderItemRequest("taza-duna", 1)), CLIENT);
+
+        assertThat(response.confirmationSent()).isTrue();
+        assertThat(response.reference()).isEqualTo("TB-1234ABCD");
     }
 
     @Test
     void placeOrderReportsWhenConfirmationFails() {
         when(referenceGenerator.next()).thenReturn("TB-1234ABCD");
         when(productRepository.findBySlug("jarron-ola")).thenReturn(Optional.of(product("Jarrón Ola", 5600)));
-        doThrow(new OrderConfirmationException("fallo", new RuntimeException()))
+        doThrow(new EmailDeliveryException("fallo", new RuntimeException()))
                 .when(confirmationSender).send(any());
 
         OrderResponse response = orderService.placeOrder(request(new OrderItemRequest("jarron-ola", 2)), CLIENT);
@@ -86,6 +109,7 @@ class OrderServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Producto no encontrado: missing");
         verify(confirmationSender, never()).send(any());
+        verify(notificationSender, never()).send(any());
     }
 
     @Test
@@ -95,6 +119,7 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.placeOrder(request(new OrderItemRequest("taza-duna", 1)), CLIENT))
                 .isInstanceOf(TooManyRequestsException.class);
         verify(confirmationSender, never()).send(any());
+        verify(notificationSender, never()).send(any());
     }
 
     private OrderRequest request(OrderItemRequest item) {

@@ -1,20 +1,17 @@
 package com.trivium.tallerbrisa.mail;
 
-import java.nio.charset.StandardCharsets;
-import java.text.NumberFormat;
-import java.util.Locale;
-import java.util.stream.Collectors;
+import static com.trivium.tallerbrisa.mail.EmailFormat.escape;
+import static com.trivium.tallerbrisa.mail.EmailFormat.euros;
+import static com.trivium.tallerbrisa.mail.EmailFormat.htmlRows;
+import static com.trivium.tallerbrisa.mail.EmailFormat.shippingLabel;
+import static com.trivium.tallerbrisa.mail.EmailFormat.textLines;
 
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.HtmlUtils;
 
-import com.trivium.tallerbrisa.order.OrderLine;
 import com.trivium.tallerbrisa.order.OrderSummary;
 
 @Component
 public class OrderEmailTemplate {
-    private static final Locale SPANISH = Locale.forLanguageTag("es-ES");
-    private static final long CENTS_PER_EURO = 100;
 
     public OrderEmail render(OrderSummary summary) {
         return new OrderEmail(subject(summary), html(summary), text(summary));
@@ -25,7 +22,6 @@ public class OrderEmailTemplate {
     }
 
     private String html(OrderSummary summary) {
-        String rows = summary.lines().stream().map(this::htmlRow).collect(Collectors.joining());
         return """
                 <div style="font-family:Arial,sans-serif;color:#302b26;max-width:560px;margin:0 auto">
                   <h1 style="color:#73566c;font-size:22px">¡Gracias por tu pedido, %s!</h1>
@@ -37,23 +33,13 @@ public class OrderEmailTemplate {
                 """.formatted(
                 escape(summary.customerName()),
                 escape(summary.reference()),
-                rows,
+                htmlRows(summary.lines()),
                 euros(summary.subtotalCents()),
                 shippingLabel(summary.shippingCents()),
                 euros(summary.totalCents()));
     }
 
-    private String htmlRow(OrderLine line) {
-        return """
-                <tr><td style="padding:8px 0;border-bottom:1px solid #eee8df">%s × %d</td>\
-                <td style="padding:8px 0;border-bottom:1px solid #eee8df;text-align:right">%s</td></tr>"""
-                .formatted(escape(line.productName()), line.quantity(), euros(line.totalCents()));
-    }
-
     private String text(OrderSummary summary) {
-        String lines = summary.lines().stream()
-                .map(line -> "- %s × %d: %s".formatted(line.productName(), line.quantity(), euros(line.totalCents())))
-                .collect(Collectors.joining("\n"));
         return """
                 ¡Gracias por tu pedido, %s!
 
@@ -68,21 +54,9 @@ public class OrderEmailTemplate {
                 """.formatted(
                 summary.customerName(),
                 summary.reference(),
-                lines,
+                textLines(summary.lines()),
                 euros(summary.subtotalCents()),
                 shippingLabel(summary.shippingCents()),
                 euros(summary.totalCents()));
-    }
-
-    private String shippingLabel(long shippingCents) {
-        return shippingCents == 0 ? "Gratis" : euros(shippingCents);
-    }
-
-    private String euros(long cents) {
-        return NumberFormat.getCurrencyInstance(SPANISH).format((double) cents / CENTS_PER_EURO);
-    }
-
-    private String escape(String value) {
-        return HtmlUtils.htmlEscape(value, StandardCharsets.UTF_8.name());
     }
 }
