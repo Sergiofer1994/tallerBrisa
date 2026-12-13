@@ -17,3 +17,5 @@ services:
         value: hola@tresdevs.com
       - key: MAIL_SENDER_NAME
         value: Taller Brisa
+      - key: MAIL_NOTIFICATION_EMAIL
+        value: hola@tresdevs.com

@@ -8,8 +8,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
-import java.util.List;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -17,52 +15,59 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
-import com.trivium.tallerbrisa.order.OrderLine;
-import com.trivium.tallerbrisa.order.OrderSummary;
-
-class BrevoOrderConfirmationSenderTest {
+class BrevoEmailGatewayTest {
     private static final String API_URL = "https://api.brevo.test";
+    private static final String SEND_URL = API_URL + "/v3/smtp/email";
 
     private MockRestServiceServer server;
-    private BrevoOrderConfirmationSender sender;
+    private BrevoEmailGateway gateway;
 
     @BeforeEach
     void setUp() {
         RestClient.Builder builder = RestClient.builder().baseUrl(API_URL).defaultHeader("api-key", "test-key");
         server = MockRestServiceServer.bindTo(builder).build();
-        MailProperties properties = new MailProperties("test-key", API_URL, "hola@tresdevs.com", "Taller Brisa");
-        sender = new BrevoOrderConfirmationSender(builder.build(), properties, new OrderEmailTemplate());
+        MailProperties properties = new MailProperties(
+                "test-key", API_URL, "hola@tresdevs.com", "Taller Brisa", "hola@tresdevs.com");
+        gateway = new BrevoEmailGateway(builder.build(), properties);
     }
 
     @Test
-    void sendsEmailToCustomerThroughBrevo() {
-        server.expect(requestTo(API_URL + "/v3/smtp/email"))
+    void sendsEmailThroughBrevoWithoutReplyTo() {
+        server.expect(requestTo(SEND_URL))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header("api-key", "test-key"))
                 .andExpect(jsonPath("$.sender.email").value("hola@tresdevs.com"))
                 .andExpect(jsonPath("$.to[0].email").value("marta@example.com"))
-                .andExpect(jsonPath("$.subject").value("Taller Brisa · Pedido TB-1234ABCD confirmado"))
+                .andExpect(jsonPath("$.subject").value("Asunto"))
+                .andExpect(jsonPath("$.replyTo").doesNotExist())
                 .andRespond(withStatus(HttpStatus.CREATED));
 
-        sender.send(summary());
+        gateway.send(message());
+
+        server.verify();
+    }
+
+    @Test
+    void includesReplyToWhenPresent() {
+        server.expect(requestTo(SEND_URL))
+                .andExpect(jsonPath("$.replyTo.email").value("cliente@example.com"))
+                .andRespond(withStatus(HttpStatus.CREATED));
+
+        gateway.send(message().withReplyTo(new EmailContact("cliente@example.com", "Cliente")));
 
         server.verify();
     }
 
     @Test
     void wrapsBrevoErrors() {
-        server.expect(requestTo(API_URL + "/v3/smtp/email")).andRespond(withBadRequest());
+        server.expect(requestTo(SEND_URL)).andRespond(withBadRequest());
 
-        assertThatThrownBy(() -> sender.send(summary())).isInstanceOf(OrderConfirmationException.class);
+        assertThatThrownBy(() -> gateway.send(message())).isInstanceOf(EmailDeliveryException.class);
     }
 
-    private OrderSummary summary() {
-        return new OrderSummary(
-                "TB-1234ABCD",
-                "Marta",
-                "marta@example.com",
-                List.of(new OrderLine("Taza Duna", 1, 1800)),
-                1800,
-                490);
+    private EmailMessage message() {
+        return EmailMessage.to(
+                new EmailContact("marta@example.com", "Marta"),
+                new OrderEmail("Asunto", "<p>Hola</p>", "Hola"));
     }
 }
