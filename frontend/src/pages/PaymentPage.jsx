@@ -11,9 +11,16 @@ export default function PaymentPage() {
   const { items, subtotalCents, dispatch } = useCart();
   const navigate = useNavigate();
   const [customer, setCustomer] = useState(emptyCustomer);
+  const [paymentComplete, setPaymentComplete] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const shippingCents = subtotalCents >= 6000 ? 0 : 490;
+
+  function completeDemoPayment(method) {
+    setPaymentMethod(method);
+    setPaymentComplete(true);
+  }
 
   function updateCustomer(event) {
     const { name, value } = event.target;
@@ -72,45 +79,84 @@ export default function PaymentPage() {
             </section>
             <section className="checkout-card checkout-confirmation" aria-labelledby="demo-payment-title">
               <h2 id="demo-payment-title">Pago de prueba</h2>
-              <p>Déjanos tu nombre y tu email y te enviaremos la confirmación del pedido.</p>
-              <form className="checkout-form" onSubmit={confirmDemoOrder}>
-                <label className="checkout-field">
-                  <span>Nombre</span>
-                  <input
-                    type="text"
-                    name="name"
-                    autoComplete="name"
-                    maxLength={80}
-                    required
-                    value={customer.name}
-                    onChange={updateCustomer}
-                  />
-                </label>
-                <label className="checkout-field">
-                  <span>Email</span>
-                  <input
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    maxLength={150}
-                    required
-                    value={customer.email}
-                    onChange={updateCustomer}
-                  />
-                </label>
-                {error && <p className="error" role="alert">{error}</p>}
-                {submitting && (
+              {!paymentComplete ? (
+                <>
+                  <p>Elige cómo quieres simular el pago. No se realizará ningún cobro ni se pedirán datos bancarios.</p>
+                  <div className="payment-methods">
+                    <button
+                      className="payment-method"
+                      type="button"
+                      onClick={() => completeDemoPayment('tarjeta')}
+                    >
+                      <span className="payment-method-icon" aria-hidden="true">TARJETA</span>
+                      <span className="payment-method-copy">
+                        <strong>Tarjeta</strong>
+                        <small>Crédito o débito · pago de prueba</small>
+                      </span>
+                      <strong>{formatEuros(subtotalCents + shippingCents)}</strong>
+                    </button>
+                    <button
+                      className="payment-method"
+                      type="button"
+                      onClick={() => completeDemoPayment('Google Pay')}
+                    >
+                      <span className="google-pay-mark" aria-hidden="true">G</span>
+                      <span className="payment-method-copy">
+                        <strong>Google Pay</strong>
+                        <small>Pago de prueba</small>
+                      </span>
+                      <strong>{formatEuros(subtotalCents + shippingCents)}</strong>
+                    </button>
+                  </div>
+                  <div className="checkout-actions">
+                    <Link to="/carrito">Volver al carrito</Link>
+                  </div>
+                </>
+              ) : (
+                <>
                   <p className="checkout-status" role="status">
-                    Enviando tu pedido… La primera vez puede tardar hasta un minuto.
+                    Pago de prueba con {paymentMethod} completado. No se ha realizado ningún cobro. Déjanos tu nombre y tu email para enviarte la confirmación del pedido.
                   </p>
-                )}
-                <div className="checkout-actions">
-                  <button className="button" type="submit" disabled={submitting}>
-                    {submitting ? 'Enviando…' : 'Confirmar pedido de prueba'}
-                  </button>
-                  <Link to="/carrito">Volver al carrito</Link>
-                </div>
-              </form>
+                  <form className="checkout-form" onSubmit={confirmDemoOrder}>
+                    <label className="checkout-field">
+                      <span>Nombre</span>
+                      <input
+                        type="text"
+                        name="name"
+                        autoComplete="name"
+                        maxLength={80}
+                        required
+                        value={customer.name}
+                        onChange={updateCustomer}
+                      />
+                    </label>
+                    <label className="checkout-field">
+                      <span>Email</span>
+                      <input
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        maxLength={150}
+                        required
+                        value={customer.email}
+                        onChange={updateCustomer}
+                      />
+                    </label>
+                    {error && <p className="error" role="alert">{error}</p>}
+                    {submitting && (
+                      <p className="checkout-status" role="status">
+                        Enviando tu pedido… La primera vez puede tardar hasta un minuto.
+                      </p>
+                    )}
+                    <div className="checkout-actions">
+                      <button className="button" type="submit" disabled={submitting}>
+                        {submitting ? 'Enviando…' : 'Confirmar pedido de prueba'}
+                      </button>
+                      <Link to="/carrito">Volver al carrito</Link>
+                    </div>
+                  </form>
+                </>
+              )}
             </section>
           </div>
         )}
