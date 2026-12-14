@@ -521,3 +521,8 @@ h1 {
     min-height: 230px;
   }
 }
+
+.product-info button.is-added,
+.product-info button.is-added:hover {
+  background: #4f6b4a;
+}
