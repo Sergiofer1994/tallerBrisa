@@ -1,9 +1,9 @@
-import cuencoBrumaPhoto from '../assets/cuenco-bruma.png';
-import jarronOlaPhoto from '../assets/jarron-ola.png';
-import platoCenizaPhoto from '../assets/plato-ceniza.png';
-import platoSalPhoto from '../assets/plato-sal.png';
-import tazaDunaPhoto from '../assets/taza-duna.png';
-import vasosArcillaPhoto from '../assets/vasos-arcilla.png';
+import cuencoBrumaPhoto from '../assets/cuenco-bruma.webp';
+import jarronOlaPhoto from '../assets/jarron-ola.webp';
+import platoCenizaPhoto from '../assets/plato-ceniza.webp';
+import platoSalPhoto from '../assets/plato-sal.webp';
+import tazaDunaPhoto from '../assets/taza-duna.webp';
+import vasosArcillaPhoto from '../assets/vasos-arcilla.webp';
 import ProductIllustration from './ProductIllustration';
 
 const productPhotos = {
