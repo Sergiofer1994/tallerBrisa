@@ -1,3 +1,4 @@
+import AddToCartButton from '../components/AddToCartButton';
 import Header from '../components/Header';
 import ProductArtwork from '../components/ProductArtwork';
 import { useCart } from '../context/CartContext';
@@ -29,9 +30,7 @@ export default function ShopPage() {
                   <p>{product.description}</p>
                 </div>
                 <strong>{formatEuros(product.priceCents)}</strong>
-                <button type="button" onClick={() => dispatch({ type: 'ADD', product })}>
-                  Añadir al carrito
-                </button>
+                <AddToCartButton onAdd={() => dispatch({ type: 'ADD', product })} />
               </div>
             </article>
           ))}
@@ -39,4 +38,4 @@ export default function ShopPage() {
       </main>
     </>
   );
-}1
+}
