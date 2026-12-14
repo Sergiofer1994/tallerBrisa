@@ -8,8 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.trivium.tallerbrisa.exception.ResourceNotFoundException;
-import com.trivium.tallerbrisa.mail.OrderConfirmationException;
+import com.trivium.tallerbrisa.mail.EmailDeliveryException;
 import com.trivium.tallerbrisa.mail.OrderConfirmationSender;
+import com.trivium.tallerbrisa.mail.OrderNotificationSender;
 import com.trivium.tallerbrisa.product.Product;
 import com.trivium.tallerbrisa.product.ProductRepository;
 
@@ -23,30 +24,34 @@ public class OrderService {
     private final OrderReferenceGenerator referenceGenerator;
     private final OrderRateLimiter rateLimiter;
     private final OrderConfirmationSender confirmationSender;
+    private final OrderNotificationSender notificationSender;
 
     public OrderService(
             ProductRepository productRepository,
             ShippingCalculator shippingCalculator,
             OrderReferenceGenerator referenceGenerator,
             OrderRateLimiter rateLimiter,
-            OrderConfirmationSender confirmationSender) {
+            OrderConfirmationSender confirmationSender,
+            OrderNotificationSender notificationSender) {
         this.productRepository = productRepository;
         this.shippingCalculator = shippingCalculator;
         this.referenceGenerator = referenceGenerator;
         this.rateLimiter = rateLimiter;
         this.confirmationSender = confirmationSender;
+        this.notificationSender = notificationSender;
     }
 
     public OrderResponse placeOrder(OrderRequest request, String clientAddress) {
         rateLimiter.acquire(clientAddress);
         OrderSummary summary = buildSummary(request);
         boolean confirmationSent = sendConfirmation(summary);
+        notifyShop(summary);
         return new OrderResponse(summary.reference(), summary.totalCents(), confirmationSent);
     }
 
     private OrderSummary buildSummary(OrderRequest request) {
         List<OrderLine> lines = request.items().stream().map(this::toLine).toList();
-        long subtotalCents = lines.stream().mapToLong(line -> line.totalCents()).sum();
+        long subtotalCents = lines.stream().mapToLong(OrderLine::totalCents).sum();
         return new OrderSummary(
                 referenceGenerator.next(),
                 request.customerName().trim(),
@@ -67,9 +72,17 @@ public class OrderService {
         try {
             confirmationSender.send(summary);
             return true;
-        } catch (OrderConfirmationException exception) {
+        } catch (EmailDeliveryException exception) {
             log.warn("No se pudo enviar la confirmación del pedido {}", summary.reference(), exception);
             return false;
+        }
+    }
+
+    private void notifyShop(OrderSummary summary) {
+        try {
+            notificationSender.send(summary);
+        } catch (EmailDeliveryException exception) {
+            log.warn("No se pudo enviar el aviso del pedido {} a la tienda", summary.reference(), exception);
         }
     }
 }

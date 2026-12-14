@@ -26,6 +26,6 @@ export function getInitialProducts() {
 
 export async function fetchProducts() {
   const products = await apiRequest('/products');
-  saveCachedProducts(products);
+  if (products.length > 0) saveCachedProducts(products);
   return products;
 }
